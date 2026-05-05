@@ -15,12 +15,10 @@ function Flashcard({ question, answer, flipped, setFlipped, theme }) {
           transform: flipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
         }}
       >
-        {/* Front Side */}
         <div style={cardFaceStyle(false, theme)}>
           {question}
         </div>
 
-        {/* Back Side */}
         <div style={cardFaceStyle(true, theme)}>
           {answer}
         </div>

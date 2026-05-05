@@ -37,18 +37,15 @@ function App() {
   const [isLoading, setIsLoading] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
 
-  // Save dark mode preference to localStorage
   useEffect(() => {
     localStorage.setItem('darkMode', darkMode);
   }, [darkMode]);
 
-  // Load dark mode preference from localStorage
   useEffect(() => {
     const saved = localStorage.getItem('darkMode');
     if (saved) setDarkMode(JSON.parse(saved));
   }, []);
 
-  // Apply theme colors to body
   useEffect(() => {
     const currentTheme = darkMode ? theme.dark : theme.light;
     document.body.style.backgroundColor = currentTheme.bodyBg;
