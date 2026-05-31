@@ -35,6 +35,7 @@ function App() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [flipped, setFlipped] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState('');
   const [darkMode, setDarkMode] = useState(false);
 
   useEffect(() => {
@@ -56,6 +57,8 @@ function App() {
 
   async function getFlashcards(notes){
     console.log("Sending notes to backend:", notes);
+    setErrorMessage('');
+
     try{
       const response = await fetch('http://localhost:3001/generate-flashcards', {
         method:'POST',
@@ -65,17 +68,24 @@ function App() {
         body: JSON.stringify({ notes })
       });
 
-      const data= await response.json();
+      const data = await response.json();
+      if (!response.ok) {
+        throw new Error(data.error || 'Server returned an error');
+      }
+
+      if (!Array.isArray(data.flashcards) || data.flashcards.length === 0) {
+        throw new Error('No flashcards were generated. Please try again with shorter text.');
+      }
+
       console.log("Flashcards received from backend:", data.flashcards);
       setFlashcards(data.flashcards);
       setCurrentIndex(0);
       setFlipped(false);
-
     } catch (error){
       console.error("Error fetching flashcards:", error);
-
+      setFlashcards([]);
+      setErrorMessage(error.message || 'Unable to generate flashcards.');
     }
-  
   }
   
   const handleAITextSubmit= async (text) => {
@@ -164,6 +174,19 @@ function App() {
           isLoading={isLoading}
           theme={currentTheme}
         />
+
+        {errorMessage && (
+          <div style={{
+            marginTop: '20px',
+            color: '#b91c1c',
+            backgroundColor: '#fee2e2',
+            padding: '14px 18px',
+            borderRadius: '16px',
+            border: '1px solid #fca5a5'
+          }}>
+            {errorMessage}
+          </div>
+        )}
 
         {Array.isArray(flashcards) && flashcards.length > 0 ? (
           <FlashcardViewer

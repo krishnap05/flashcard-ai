@@ -19,8 +19,8 @@ app.post('/generate-flashcards', async(req, res) => {
         res.json({flashcards});
     } catch (error){
         console.error('Error generating flashcards:', error);
-        res.status(500).json({ error: 'Failed to generate flashcards' });
-    
+        const errorMessage = error?.message || 'Failed to generate flashcards';
+        res.status(500).json({ error: errorMessage });
     }
 });
 
